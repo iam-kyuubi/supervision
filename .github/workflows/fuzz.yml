@@ -3,14 +3,9 @@ on: push
 jobs:
   fuzz:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        sp: ["nightly", "1.18.1"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: |
-          if [ "${{ matrix.sp }}" = nightly ]; then pip install --pre --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple numpy scipy; else pip install numpy "scipy==1.18.1"; fi
+        with: {python-version: "3.13"}
+      - run: pip install --pre --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple numpy scipy pytest
       - run: python probe.py

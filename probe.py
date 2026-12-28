@@ -1,19 +1,14 @@
-import warnings, numpy as np, scipy
-from scipy.spatial import distance as D
+import numpy as np, scipy, scipy.signal as S, inspect, textwrap, subprocess, sys, os
 print("scipy", scipy.__version__)
-u = np.array([1 + 2j, 3 - 1j, -2 + 0.5j]); v = np.array([0.5 - 1j, 2 + 2j, 1 + 0j]); w = np.array([1.0, 2.0, 0.5])
-for name in ["minkowski", "euclidean", "sqeuclidean", "correlation", "cosine", "cityblock", "chebyshev", "braycurtis", "canberra"]:
-    f = getattr(D, name)
-    for args in [{}, {"w": w}]:
-        with warnings.catch_warnings(record=True) as ws:
-            warnings.simplefilter("always")
-            try:
-                r = f(u, v, **args)
-                print(f"{name:12s} w={'y' if args else 'n'}: {np.asarray(r).dtype} {r!r} warns={[str(x.category.__name__) for x in ws]}")
-            except Exception as e:
-                print(f"{name:12s} w={'y' if args else 'n'}: {type(e).__name__}: {e}")
-# float32 + float64 weights
-u32 = np.array([1, 2, 3], np.float32); v32 = np.array([2, 0, 1], np.float32)
-for name in ["cityblock", "braycurtis", "canberra", "minkowski", "chebyshev"]:
-    f = getattr(D, name)
-    print(f"{name:12s} f32: {np.asarray(f(u32, v32)).dtype} with w f64: {np.asarray(f(u32, v32, w=w)).dtype} w f32: {np.asarray(f(u32, v32, w=w.astype(np.float32))).dtype}")
+for pz, fc in [(False,0.5),("highpass",0.5),(True,[0.3,0.6]),("bandstop",[0.3,0.6]),(True,0.5),(False,[0.3,0.6])]:
+    try: S.firwin_2d((21,21),"hamming",circular=True,fc=fc,pass_zero=pz); print("before",pz,fc,"ok")
+    except Exception as e: print("before",pz,fc,"ERR",e)
+d=os.path.dirname(S.__file__)
+print(subprocess.run(["patch","-p3","-d",d,"-i",os.path.abspath("fw.patch")],capture_output=True,text=True))
+r=subprocess.run([sys.executable,"-c","""
+import numpy as np, scipy.signal as S
+from scipy.signal import firwin
+for pz, fc in [(False,0.5),("highpass",0.5),(True,[0.3,0.6]),("bandstop",[0.3,0.6]),(True,0.5),(False,[0.3,0.6])]:
+    t=S.firwin_2d((21,21),"hamming",circular=True,fc=fc,pass_zero=pz)
+    print("after",pz,fc,t.shape, np.allclose(t,t[::-1,::-1]))
+"""],capture_output=True,text=True); print(r.stdout,r.stderr[-1500:])
