@@ -1,11 +1,14 @@
 name: fuzz
 on: push
 jobs:
-  run:
+  fuzz:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: pip install --pre --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple numpy pandas pyarrow tzdata polars
+        with:
+          python-version: "3.13"
+      - run: pip install --pre --extra-index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple numpy scipy scikit-learn
+      - run: pip install --pre torch --index-url https://download.pytorch.org/whl/nightly/cpu
       - run: python probe.py
