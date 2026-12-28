@@ -9,5 +9,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install langchain-text-splitters llama-index-core transformers tokenizers tiktoken sentencepiece protobuf
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install "git+https://github.com/huggingface/peft.git" transformers
       - run: python probe.py
