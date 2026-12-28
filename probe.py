@@ -42,28 +42,6 @@ def cfgs(targets):
     out = []
     L = lambda **kw: ("lora " + ",".join(f"{k}={v}" for k, v in kw.items()), lambda: C.LoraConfig(target_modules=targets, init_lora_weights=False, r=4, lora_alpha=8, **kw))
     out += [L(), L(use_rslora=True), L(use_dora=True), L(lora_dropout=0.0, bias="lora_only"), L(r=2, lora_alpha=3, rank_pattern={"lin1": 3}, alpha_pattern={"lin1": 5}), L(fan_in_fan_out=False, layers_to_transform=None)]
-    for name, mk in [("loha", lambda: C.LoHaConfig(target_modules=targets, init_weights=False, r=4, alpha=8)),
-                     ("loha_eff", lambda: C.LoHaConfig(target_modules=targets, init_weights=False, r=4, alpha=8, use_effective_conv2d=True)),
-                     ("lokr", lambda: C.LoKrConfig(target_modules=targets, init_weights=False, r=4, alpha=8)),
-                     ("lokr_eff", lambda: C.LoKrConfig(target_modules=targets, init_weights=False, r=4, alpha=8, use_effective_conv2d=True, decompose_both=True)),
-                     ("ia3", lambda: C.IA3Config(target_modules=targets, feedforward_modules=targets[-1:], init_ia3_weights=False)),
-                     ("oft", lambda: C.OFTConfig(target_modules=targets, init_weights=False, r=0, oft_block_size=4)),
-                     ("oft_cayley", lambda: C.OFTConfig(target_modules=targets, init_weights=False, r=0, oft_block_size=4, use_cayley_neumann=True)),
-                     ("boft", lambda: C.BOFTConfig(target_modules=targets, init_weights=False, boft_block_size=4)),
-                     ("vera", lambda: C.VeraConfig(target_modules=targets, init_weights=False, r=4)),
-                     ("fourierft", lambda: C.FourierFTConfig(target_modules=targets, init_weights=False, n_frequency=20)),
-                     ("hra", lambda: C.HRAConfig(target_modules=targets, init_weights=False, r=4)),
-                     ("bone", lambda: C.BoneConfig(target_modules=targets, init_weights=False, r=4)) if hasattr(C, "BoneConfig") else None,
-                     ("miss", lambda: C.MissConfig(target_modules=targets, init_weights=False, r=4)) if hasattr(C, "MissConfig") else None,
-                     ("c3a", lambda: C.C3AConfig(target_modules=targets, init_weights="xavier_uniform", block_size=4)) if hasattr(C, "C3AConfig") else None,
-                     ("randlora", lambda: C.RandLoraConfig(target_modules=targets, r=4, init_weights=False)) if hasattr(C, "RandLoraConfig") else None,
-                     ("shira", lambda: C.ShiraConfig(target_modules=targets, r=4, init_weights=False)) if hasattr(C, "ShiraConfig") else None,
-                     ("road", lambda: C.RoadConfig(target_modules=targets, init_weights=False)) if hasattr(C, "RoadConfig") else None,
-                     ("vblora", lambda: C.VBLoRAConfig(target_modules=targets, r=4, vector_length=4, num_vectors=16, init_logits_std=0.5)) if hasattr(C, "VBLoRAConfig") else None,
-                     ("delora", lambda: C.DeloraConfig(target_modules=targets, r=4, init_weights=False)) if hasattr(C, "DeloraConfig") else None,
-                     ("waveft", lambda: C.WaveFTConfig(target_modules=targets, init_weights=False)) if hasattr(C, "WaveFTConfig") else None,
-                     ("gralora", lambda: C.GraloraConfig(target_modules=targets, r=8, gralora_k=2)) if hasattr(C, "GraloraConfig") else None]:
-        pass
     pairs = [("loha", lambda: C.LoHaConfig(target_modules=targets, init_weights=False, r=4, alpha=8)),
              ("loha_eff", lambda: C.LoHaConfig(target_modules=targets, init_weights=False, r=4, alpha=8, use_effective_conv2d=True)),
              ("lokr", lambda: C.LoKrConfig(target_modules=targets, init_weights=False, r=4, alpha=8)),
