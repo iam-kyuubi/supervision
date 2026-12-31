@@ -10,7 +10,7 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: git clone --depth 1 https://github.com/vllm-project/vllm vsrc && git -C vsrc log -1 --format=%H
-      - run: cd vsrc && VLLM_USE_PRECOMPILED=1 pip install -e . pytest pytest-asyncio tblib 2>&1 | tail -3 && pip show vllm | head -2
+      - run: git clone --filter=blob:none https://github.com/vllm-project/vllm vsrc && git -C vsrc checkout -q afd85c204 && git -C vsrc log -1 --format=%H
+      - run: pip install pytest pytest-asyncio tblib && cd vsrc && VLLM_USE_PRECOMPILED=1 pip install -e . 2>&1 | tail -15 && pip show vllm | head -2
       - run: python patch.py
       - run: bash run.sh
