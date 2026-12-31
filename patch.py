@@ -6,6 +6,14 @@ s = s.replace('''def split_string_into_token_deltas(tokenizer: TokenizerLike, te
     _c = os.environ.get("FUZZ_CHUNK")
     if _c == "whole":
         return [text]
+    if _c and _c.startswith("t"):
+        k = int(_c[1:])
+        ids = tokenizer.encode(text, add_special_tokens=False)
+        out, prev = [], ""
+        for i in range(k, len(ids) + k, k):
+            cur = tokenizer.decode(ids[: min(i, len(ids))])
+            out.append(cur[len(prev):]); prev = cur
+        return out
     if _c:
         n = int(_c)
         return [text[i : i + n] for i in range(0, len(text), n)]
