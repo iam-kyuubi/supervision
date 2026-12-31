@@ -3,9 +3,14 @@ on: push
 jobs:
   fuzz:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
-      - run: pip install "xarray @ git+https://github.com/pydata/xarray" pandas bottleneck numbagg "dask[array]" scipy
-      - run: python probe.py
+        with: {python-version: "3.12"}
+      - run: git clone --depth 1 https://github.com/vllm-project/vllm vsrc && git -C vsrc log -1 --format=%H
+      - run: pip install --pre vllm --extra-index-url https://wheels.vllm.ai/nightly pytest pytest-asyncio && pip show vllm | head -2
+      - run: python patch.py
+      - run: bash run.sh
